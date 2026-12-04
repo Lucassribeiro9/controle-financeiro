@@ -9,6 +9,12 @@
  * Contrato para as telas: --shell-bottom-inset e a folga que a barra inferior
  * ocupa (altura da barra mais a area segura). Barras fixas das telas devem somar
  * essa variavel ao seu `bottom`.
+ *
+ * Area segura lateral (viewport-fit=cover no base.html, vale em qualquer largura):
+ * o conteudo interno usa max(margem, env(safe-area-inset-left/right, 0px)), assim
+ * o entalhe e os cantos da paisagem do iPhone nao cobrem texto. Camadas e fundos
+ * (a folha .more-sheet, o fundo da .bottom-nav) seguem de ponta a ponta. Telas com
+ * barra fixa propria repetem a regra nas laterais dela. Com area segura 0 nada muda.
  */
 
 body {
@@ -28,7 +34,9 @@ body {
 
 .shell__main {
     min-width: 0;
-    padding: var(--space-lg) var(--space-lg) calc(var(--space-lg) + var(--shell-bottom-inset));
+    padding:
+        var(--space-lg) max(var(--space-lg), env(safe-area-inset-right, 0px)) calc(var(--space-lg) + var(--shell-bottom-inset))
+        max(var(--space-lg), env(safe-area-inset-left, 0px));
 }
 
 .shell__main:focus {
@@ -57,7 +65,7 @@ body {
     gap: var(--space-md);
     justify-content: space-between;
     min-height: 56px;
-    padding: var(--space-sm) var(--space-lg) 0;
+    padding: var(--space-sm) max(var(--space-lg), env(safe-area-inset-right, 0px)) 0 max(var(--space-lg), env(safe-area-inset-left, 0px));
 }
 
 .topbar__brand {
@@ -119,6 +127,8 @@ body {
     left: 0;
     min-height: var(--bottom-nav-height);
     padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
     position: fixed;
     right: 0;
     z-index: 10;
@@ -219,7 +229,7 @@ body {
     max-height: 85%;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--space-lg);
+    padding: var(--space-lg) max(var(--space-lg), env(safe-area-inset-right, 0px)) var(--space-lg) max(var(--space-lg), env(safe-area-inset-left, 0px));
     width: 100%;
 }
 
@@ -286,7 +296,9 @@ body:has(.more-sheet:popover-open) {
     }
 
     .shell__main {
-        padding: var(--space-2xl) 40px;
+        padding:
+            var(--space-2xl) max(40px, env(safe-area-inset-right, 0px)) var(--space-2xl)
+            max(40px, env(safe-area-inset-left, 0px));
     }
 
     .shell-nav .topbar,
@@ -306,6 +318,8 @@ body:has(.more-sheet:popover-open) {
         height: 100vh;
         overflow-y: auto;
         padding: var(--space-xl) var(--space-lg);
+        padding-bottom: max(var(--space-xl), env(safe-area-inset-bottom, 0px));
+        padding-left: max(var(--space-lg), env(safe-area-inset-left, 0px));
         position: sticky;
         top: 0;
         width: 240px;

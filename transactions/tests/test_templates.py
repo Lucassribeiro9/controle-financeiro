@@ -202,6 +202,21 @@ class ShellAndPageCssTests(TransactionTemplateTestCase):
                 body, _ = self.body_class(urls[name])
                 self.assertEqual(body, "shell-task")
 
+    def test_fixed_form_bar_sides_respect_the_safe_area(self):
+        css = (Path(__file__).resolve().parent.parent.parent / "static" / "css" / "pages" / "transactions.css").read_text(
+            encoding="utf-8"
+        )
+        bar = [
+            body
+            for body in re.findall(r"\.tx-form__bar\s*\{([^}]*)\}", css)
+            if "position: fixed" in body
+        ]
+
+        self.assertEqual(len(bar), 1)
+        for side in ("left", "right"):
+            self.assertIn(f"max(var(--space-lg), env(safe-area-inset-{side}, 0px))", bar[0])
+        self.assertIn("env(safe-area-inset-bottom, 0px)", bar[0])
+
     def test_browsing_screens_keep_the_navigation_shell(self):
         urls = self.urls()
         for name in ("list", "detail", "transfers"):
