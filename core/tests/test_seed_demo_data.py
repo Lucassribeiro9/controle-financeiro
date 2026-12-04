@@ -7,12 +7,13 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db.models import Sum
-from django.utils import timezone
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
 from accounts.models import FinancialAccount
 from cards.models import Card, CardStatement
 from categories.models import Category
+from core.demo_data import _shift_month
 from goals.models import Goal, MonthlyGoal
 from imports.models import ImportedTransaction
 from insights.models import Insight
@@ -115,16 +116,18 @@ class SeedDemoDataCommandTests(TestCase):
             {"nubank_extrato.csv"},
         )
         self.assertFalse(imports.filter(suggested_account__isnull=False).exists())
+        self.assertEqual(set(imports.values_list("source_type", flat=True)), {"csv"})
+        self.assertFalse(imports.filter(external_id="").exists())
+        self.assertEqual(imports.filter(suggested_category__isnull=False).count(), 1)
 
     def test_seed_insights_are_not_duplicated_by_generate_insights(self):
         run("--reset")
         before = Insight.objects.count()
         today = timezone.localdate()
 
-        out = StringIO()
-        call_command(
-            "generate_insights", year=today.year, month=today.month, stdout=out
-        )
+        for offset in (-2, -1, 0):
+            year, month = _shift_month(year=today.year, month=today.month, offset=offset)
+            call_command("generate_insights", year=year, month=month, stdout=StringIO())
 
         self.assertEqual(Insight.objects.count(), before)
 

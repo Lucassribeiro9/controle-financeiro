@@ -64,7 +64,7 @@ python3 manage.py createsuperuser
 
 Para revisar telas e reproduzir bugs a partir de um estado conhecido, gere 3 meses de
 dados coerentes (instituicao, contas, cartao com faturas, categorias, receitas, despesas
-pagas e pendentes, compra parcelada, transferencias, recorrencias com previsoes, objetivos
+pagas e pendentes, compra parcelada, transferencias, recorrencias com previsoes, objetivos,
 insights pendentes e um lote de 3 importacoes pendentes para a tela de revisao). Tudo passa pelos services, entao saldos e faturas respeitam as regras.
 
 ```bash
