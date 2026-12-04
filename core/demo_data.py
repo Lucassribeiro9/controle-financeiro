@@ -3,6 +3,7 @@
 from datetime import date
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import transaction as db_transaction
 from django.utils import timezone
 
@@ -16,7 +17,9 @@ from goals.services import (
     create_reduction_goal_for_category,
     update_monthly_goal_status,
 )
+from imports.importers import get_importer_for_source_type
 from imports.models import ImportedTransaction
+from imports.services import stage_imported_transactions
 from insights.models import IgnoredPattern, Insight
 from insights.services import generate_monthly_insights
 from installments.models import InstallmentPlan
@@ -77,7 +80,14 @@ def has_financial_data():
 
     return any(
         model.objects.exists()
-        for model in (Institution, FinancialAccount, Card, Category, Transaction)
+        for model in (
+            Institution,
+            FinancialAccount,
+            Card,
+            Category,
+            Transaction,
+            ImportedTransaction,
+        )
     )
 
 
@@ -101,10 +111,32 @@ def build_demo_data(*, today=None):
         _create_recurrences_and_forecasts(ctx=ctx, months=months)
         _settle_statements(today=today, months=months)
         _create_goals(ctx=ctx, months=months)
+        _stage_demo_imports()
         for year, month in months:
             generate_monthly_insights(year=year, month=month)
 
     return ctx
+
+
+DEMO_IMPORT_FIXTURE = "imports/tests/fixtures/csv/nubank_extrato.csv"
+
+
+def _stage_demo_imports():
+    """Estagia um lote de importacao pendente a partir da fixture CSV do Nubank.
+
+    Passa pelo importer e pelo service, sem criar ImportedTransaction direto.
+    Fica sem conta sugerida e com as datas da fixture, para a fila de revisao.
+    """
+
+    path = settings.BASE_DIR / DEMO_IMPORT_FIXTURE
+    importer = get_importer_for_source_type("csv", csv_profile="nubank")
+    with path.open("rb") as file_obj:
+        rows = importer.parse(file_obj)
+    return stage_imported_transactions(
+        file_name=path.name,
+        source_type=ImportedTransaction.SourceType.CSV,
+        rows=rows,
+    )
 
 
 def _create_base_records(*, today, months):

@@ -7,12 +7,14 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db.models import Sum
+from django.utils import timezone
 from django.test import TestCase, override_settings
 
 from accounts.models import FinancialAccount
 from cards.models import Card, CardStatement
 from categories.models import Category
 from goals.models import Goal, MonthlyGoal
+from imports.models import ImportedTransaction
 from insights.models import Insight
 from installments.models import InstallmentPlan
 from institutions.models import Institution
@@ -32,6 +34,7 @@ MODELS = (
     Goal,
     MonthlyGoal,
     Insight,
+    ImportedTransaction,
 )
 
 
@@ -98,6 +101,44 @@ class SeedDemoDataCommandTests(TestCase):
         paid = CardStatement.objects.filter(status=CardStatement.StatementStatus.PAID)
         self.assertEqual(paid.count(), 1)
 
+    def test_creates_pending_imports_in_a_single_batch_without_account(self):
+        run("--reset")
+
+        imports = ImportedTransaction.objects.all()
+        self.assertEqual(imports.count(), 3)
+        self.assertEqual(
+            set(imports.values_list("status", flat=True)),
+            {ImportedTransaction.Status.PENDING},
+        )
+        self.assertEqual(
+            set(imports.values_list("source_file_name", flat=True)),
+            {"nubank_extrato.csv"},
+        )
+        self.assertFalse(imports.filter(suggested_account__isnull=False).exists())
+
+    def test_seed_insights_are_not_duplicated_by_generate_insights(self):
+        run("--reset")
+        before = Insight.objects.count()
+        today = timezone.localdate()
+
+        out = StringIO()
+        call_command(
+            "generate_insights", year=today.year, month=today.month, stdout=out
+        )
+
+        self.assertEqual(Insight.objects.count(), before)
+
+    def test_seed_leaves_category_limit_and_recurring_expense_pending(self):
+        run("--reset")
+
+        for insight_type in ("category_limit", "recurring_expense"):
+            self.assertTrue(
+                Insight.objects.filter(
+                    insight_type=insight_type, status=Insight.Status.PENDING
+                ).exists(),
+                insight_type,
+            )
+
     def test_reset_twice_gives_same_result(self):
         run("--reset")
         first = (counts(), balances())
@@ -149,6 +190,23 @@ class SeedDemoDataCommandTests(TestCase):
 
     def test_refuses_without_reset_when_data_exists(self):
         run("--reset")
+        before = counts()
+
+        with self.assertRaises(CommandError):
+            run()
+
+        self.assertEqual(counts(), before)
+
+    def test_refuses_without_reset_when_only_imports_exist(self):
+        ImportedTransaction.objects.create(
+            source_file_name="x.csv",
+            source_type=ImportedTransaction.SourceType.CSV,
+            raw_description="Compra",
+            normalized_description="compra",
+            amount=Decimal("10.00"),
+            date=timezone.localdate(),
+            import_hash="h" * 64,
+        )
         before = counts()
 
         with self.assertRaises(CommandError):
