@@ -24,33 +24,8 @@
 }
 
 .report-header__new,
-.report-period--desktop {
+.report-header__period {
     display: none;
-}
-
-/* Seletor de periodo: <details> sem JS */
-.report-period {
-    position: relative;
-}
-
-.report-period > summary {
-    cursor: pointer;
-    list-style: none;
-}
-
-.report-period > summary::-webkit-details-marker {
-    display: none;
-}
-
-.report-period__form {
-    border: 1px solid var(--color-border-default);
-    display: grid;
-    gap: var(--space-md);
-    min-width: 220px;
-    position: absolute;
-    right: 0;
-    top: calc(100% + var(--space-sm));
-    z-index: 5;
 }
 
 /* Grades */
@@ -133,12 +108,8 @@
         display: inline-flex;
     }
 
-    .report-period--desktop {
+    .report-header__period {
         display: block;
-    }
-
-    .report-period--mobile {
-        display: none;
     }
 
     .report-grid {

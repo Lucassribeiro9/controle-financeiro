@@ -158,3 +158,67 @@ class MessagesPartialTests(SimpleTestCase):
 
         self.assertIn('aria-live="polite"', html)
         self.assertIn("alert alert--error", html)
+
+
+class PeriodSelectorPartialTests(SimpleTestCase):
+    """Testes do seletor de periodo: pilula <details> e campos GET de mes e ano."""
+
+    CONTEXT = {"action": "/objetivos/", "month": 11, "year": 2026}
+
+    def render_selector(self, **extra):
+        return render_to_string("partials/period_selector.html", {**self.CONTEXT, **extra})
+
+    def test_pill_shows_the_abbreviated_month_and_year(self):
+        html = self.render_selector()
+
+        self.assertIn('<details class="period-selector">', html)
+        self.assertIn("Nov/2026", html)
+        self.assertIn('class="period-picker period-selector__summary"', html)
+
+    def test_pill_abbreviates_march_with_accent(self):
+        html = self.render_selector(month=3)
+
+        self.assertIn("Mar/2026", html)
+
+    def test_panel_is_a_get_form_with_month_and_year(self):
+        html = self.render_selector()
+
+        self.assertIn('class="card period-selector__panel"', html)
+        self.assertIn('method="get" action="/objetivos/"', html)
+        self.assertIn('name="month"', html)
+        self.assertIn('value="11"', html)
+        self.assertIn('name="year"', html)
+        self.assertIn('value="2026"', html)
+
+    def test_button_defaults_to_the_secondary_apply_period(self):
+        html = self.render_selector()
+
+        self.assertIn('class="btn btn--secondary"', html)
+        self.assertIn("Aplicar período", html)
+
+    def test_button_label_and_class_are_parameters(self):
+        html = self.render_selector(button_label="Filtrar", button_class="btn--primary")
+
+        self.assertIn('class="btn btn--primary"', html)
+        self.assertIn("Filtrar", html)
+        self.assertNotIn("Aplicar período", html)
+
+    def test_hidden_range_is_rendered_only_when_given(self):
+        self.assertNotIn('name="range"', self.render_selector())
+
+        html = self.render_selector(range_months=6)
+
+        self.assertIn('<input name="range" type="hidden" value="6">', html)
+
+    def test_fields_partial_renders_only_the_form(self):
+        html = render_to_string("partials/period_fields.html", self.CONTEXT)
+
+        self.assertIn('<form class="period-fields" method="get" action="/objetivos/">', html)
+        self.assertNotIn("<details", html)
+        self.assertIn("Aplicar período", html)
+
+    def test_partials_do_not_use_legacy_classes(self):
+        html = self.render_selector()
+
+        for marker in ("gl-period", "fc-period", "report-period", "period-form", "cell-period"):
+            self.assertNotIn(marker, html)

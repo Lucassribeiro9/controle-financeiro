@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load money static %}
 
 {% block title %}Lançamentos - Controle Financeiro{% endblock %}
 
@@ -9,7 +9,7 @@
     <header class="tx-header">
         <div class="tx-header__title">
             <h1>Lançamentos</h1>
-            <p class="tx-sub">{{ month }}/{{ year }} · {{ transactions|length }} no período</p>
+            <p class="tx-sub">{{ month|month_name }}/{{ year }} · {{ transactions|length }} no período</p>
         </div>
 
         <div class="tx-header__actions">

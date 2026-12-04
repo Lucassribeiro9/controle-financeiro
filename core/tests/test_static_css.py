@@ -221,7 +221,10 @@ class SharedComponentsTests(SimpleTestCase):
         "app-messages", "sr-only", "screen-head", "soft-text", "card-stack", "card-head",
         "card-section", "form-card", "form-stack", "field--check", "button-bar", "btn--danger",
         "list-card", "row-main", "row-meta", "row-value", "list-table--records",
+        "period-selector", "period-selector__summary", "period-selector__panel",
+        "period-fields", "period-inline",
     )
+    OLD_PERIOD_PREFIXES = ("gl-period", "fc-period", "report-period")
     RECORD_PAGES = ("accounts", "categories", "institutions", "installments")
 
     def test_components_css_defines_the_promoted_classes(self):
@@ -240,6 +243,21 @@ class SharedComponentsTests(SimpleTestCase):
                 }
                 promoted = {f".{name}" for name in self.PROMOTED}
                 self.assertEqual(sorted(heads & promoted), [])
+
+    def test_old_period_classes_are_gone_from_css_and_templates(self):
+        for sheet in sorted((CSS_DIR / "pages").glob("*.css")):
+            with self.subTest(sheet=sheet.name):
+                self.assertEqual(
+                    sorted(n for n in class_names(read(sheet)) if n.startswith(self.OLD_PERIOD_PREFIXES)),
+                    [],
+                )
+        for template in project_templates():
+            with self.subTest(template=str(template)):
+                tokens = template_class_tokens(read(template))
+                self.assertEqual(
+                    sorted(t for t in tokens if t.startswith(self.OLD_PERIOD_PREFIXES)),
+                    [],
+                )
 
     def test_record_tables_opt_in_to_the_stacked_modifier(self):
         for app in self.RECORD_PAGES:

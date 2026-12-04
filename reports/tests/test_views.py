@@ -290,6 +290,24 @@ class MonthlyDashboardVisualMarkupTests(AuthenticatedTestCase):
         self.assertContains(response, "Nenhuma meta mensal no período.")
         self.assertContains(response, "dashboard-chart-data")
 
+    def test_period_selector_is_the_shared_partial_with_range(self):
+        response = self.get(range=6)
+
+        self.assertTemplateUsed(response, "partials/period_selector.html")
+        self.assertContains(response, 'class="period-selector"', count=2)
+        self.assertContains(response, "Mai/2026")
+        self.assertContains(response, '<input name="range" type="hidden" value="6">', count=2)
+        self.assertContains(response, 'name="month"', count=2)
+        self.assertContains(response, 'class="btn btn--primary"')
+        self.assertContains(response, "Filtrar")
+
+    def test_subtitle_shows_the_month_in_full(self):
+        response = self.get()
+
+        self.assertContains(
+            response, '<p class="report-header__subtitle">Maio/2026</p>', html=True
+        )
+
     def test_period_label_and_range_title(self):
         response = self.get(range=6)
 
