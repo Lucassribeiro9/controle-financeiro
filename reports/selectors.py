@@ -11,6 +11,7 @@ from django.db.models.functions import ExtractYear
 
 from accounts.models import FinancialAccount
 from cards.models import CardStatement
+from categories.constants import UNCATEGORIZED_LABEL
 from categories.selectors import get_categories_at_risk
 from goals.selectors import get_monthly_goals_with_status
 from transactions.constants import (
@@ -100,7 +101,7 @@ def _build_category_expense_share(breakdown):
         share_items.append(
             {
                 "category_id": item["category_id"],
-                "category_name": item["category__name"] or "Sem categoria",
+                "category_name": item["category__name"] or UNCATEGORIZED_LABEL,
                 "total_amount": amount,
                 "percentage": int(percentage),
             }
