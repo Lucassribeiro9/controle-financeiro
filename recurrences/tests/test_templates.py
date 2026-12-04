@@ -91,6 +91,18 @@ class ForecastTemplateTests(AuthenticatedTestCase):
         self.assertContains(response, 'name="month"', count=2)
         self.assertContains(response, 'name="year"', count=2)
 
+    def test_forecasts_use_the_shared_period_partial(self):
+        response = self._get()
+
+        self.assertContains(response, 'class="period-selector"', count=1)
+        self.assertContains(response, 'class="period-inline"', count=1)
+        self.assertContains(response, "Jun/2026")
+        self.assertTemplateUsed(response, "partials/period_selector.html")
+        self.assertTemplateUsed(response, "partials/period_fields.html")
+
+    def test_forecasts_subtitle_shows_the_month_in_full(self):
+        self.assertContains(self._get(), '<p class="fc-sub">Junho/2026</p>', html=True)
+
     def test_forecasts_empty_state_uses_component(self):
         Transaction.objects.all().delete()
 
