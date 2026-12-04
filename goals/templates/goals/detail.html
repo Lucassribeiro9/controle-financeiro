@@ -5,7 +5,7 @@
 
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/goals.css' %}">{% endblock %}
 
-{% block topbar_actions %}{% url 'goals:detail' goal_summary.goal.id as detail_url %}{% include "goals/_period_topbar.html" with action=detail_url %}{% endblock %}
+{% block topbar_actions %}{% url 'goals:detail' goal_summary.goal.id as detail_url %}{% include "partials/period_selector.html" with action=detail_url %}{% endblock %}
 
 {% block content %}
     {% with goal=goal_summary.goal progress=goal_summary.progress monthly=goal_summary.monthly_goals.0 %}
@@ -14,9 +14,9 @@
             <div class="gl-header__title">
                 <a class="gl-back" href="{% url 'goals:list' %}?year={{ year }}&month={{ month }}">Voltar para objetivos</a>
                 <h1>{{ goal.name }}</h1>
-                <p class="gl-sub">{{ month }}/{{ year }}</p>
+                <p class="gl-sub">{{ month|month_name }}/{{ year }}</p>
             </div>
-            <div class="gl-period-inline">{% include "goals/_period.html" with action=detail_url %}</div>
+            <div class="period-inline">{% include "partials/period_fields.html" with action=detail_url %}</div>
         </header>
 
         <section class="card gl-goal gl-hero" aria-label="Resumo do objetivo">
