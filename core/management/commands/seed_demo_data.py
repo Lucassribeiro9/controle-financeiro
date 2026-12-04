@@ -6,7 +6,8 @@ from core.demo_data import build_demo_data, has_financial_data, reset_financial_
 
 class Command(BaseCommand):
     help = (
-        "Gera 3 meses de dados de exemplo no banco de desenvolvimento. "
+        "Gera 3 meses de dados de exemplo no banco de desenvolvimento, com "
+        "importacoes pendentes e insights pendentes. "
         "Use --reset para apagar os dados financeiros antes (usuarios sao preservados)."
     )
 
