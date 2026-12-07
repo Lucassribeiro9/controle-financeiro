@@ -63,8 +63,12 @@ class FormattingFilterTests(SimpleTestCase):
                 css_class = status_badge_class(status)
                 self.assertRegex(css_class, r"^status status--(positive|warning|neutral|negative)$")
 
-    def test_info_and_open_states_became_neutral(self):
-        for status in ("open", "forecasted", "forecast", "on_track"):
+    def test_open_statement_is_warning_like_pending(self):
+        self.assertEqual(status_badge_class("open"), "status status--warning")
+        self.assertEqual(STATUS_BADGE_VARIANTS["open"], STATUS_BADGE_VARIANTS["pending"])
+
+    def test_info_states_became_neutral(self):
+        for status in ("forecasted", "forecast", "on_track"):
             with self.subTest(status=status):
                 self.assertEqual(STATUS_BADGE_VARIANTS[status], "neutral")
 
