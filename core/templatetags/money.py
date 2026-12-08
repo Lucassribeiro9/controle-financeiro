@@ -14,7 +14,8 @@ from django.utils.dateparse import parse_datetime
 register = template.Library()
 
 # Variantes do componente `.status` do DESIGN.md (spec 017, D6): Positivo, Atencao,
-# Neutro e Negativo. Previsto, aberto e em dia (antes "info") viram Neutro.
+# Neutro e Negativo. Previsto e em dia (antes "info") viram Neutro. Fatura aberta
+# ("open") e Atencao, como pendente (#314, igual ao Figma).
 STATUS_BADGE_VARIANTS = {
     "active": "positive",
     "achieved": "positive",
@@ -26,7 +27,7 @@ STATUS_BADGE_VARIANTS = {
     "partially_paid": "warning",
     "partial": "warning",
     "duplicate": "warning",
-    "open": "neutral",
+    "open": "warning",
     "forecasted": "neutral",
     "forecast": "neutral",
     "on_track": "neutral",

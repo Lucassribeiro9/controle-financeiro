@@ -18,12 +18,12 @@ devolve `status status--<variante>` (componente `.status` de `components.css`).
 | Variante | Significado | Status |
 | :--- | :--- | :--- |
 | `positive` | Concluído, saudável | `active`, `achieved`, `approved`, `confirmed`, `completed`, `paid` |
-| `warning` | Atenção, pendente, parcial | `pending`, `partially_paid`, `partial`, `duplicate` |
+| `warning` | Atenção, pendente, parcial, fatura aberta | `open`, `pending`, `partially_paid`, `partial`, `duplicate` |
 | `negative` | Erro, risco, atrasado | `late`, `missed`, `at_risk` |
-| `neutral` | Previsto, aberto, inativo, cancelado, ignorado | `open`, `forecasted`, `forecast`, `on_track`, `canceled`, `cancelled`, `discarded`, `ignored`, `inactive`, `silenced` |
+| `neutral` | Previsto, inativo, cancelado, ignorado | `forecasted`, `forecast`, `on_track`, `canceled`, `cancelled`, `discarded`, `ignored`, `inactive`, `silenced` |
 
 Status sem entrada na tabela caem em `neutral`. As antigas variantes `info` (azul)
-e `neutral` colapsaram em Neutro (spec 017, D6).
+e `neutral` colapsaram em Neutro (spec 017, D6). Desde a #314, `open` (fatura aberta) é `warning`, com a mesma cor de `pending`, como no Figma.
 
 ## 2. Formatação de dados
 

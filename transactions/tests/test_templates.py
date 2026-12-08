@@ -132,6 +132,16 @@ class StackedListTests(TransactionTemplateTestCase):
         self.assertIn('name="month"', html)
         self.assertIn('name="year"', html)
 
+    def test_subtitle_shows_the_month_in_full(self):
+        html = self.get_html("transactions:list", year=2026, month=5)
+
+        self.assertIn('<p class="tx-sub">Maio/2026 · 1 no período</p>', html)
+
+    def test_transfers_subtitle_shows_the_month_in_full(self):
+        html = self.get_html("transactions:transfers", year=2026, month=5)
+
+        self.assertIn('<p class="tx-sub">Maio/2026</p>', html)
+
     def test_empty_state_uses_the_empty_component(self):
         html = self.get_html("transactions:list", year=2026, month=1)
 

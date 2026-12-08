@@ -3,8 +3,8 @@
  * Usa os componentes do components.css (.card, .list-table, .status, .btn, .field,
  * .empty) e so acrescenta o que falta, com prefixo fc-. So tokens: nenhuma cor literal.
  *
- * Periodo: no celular vai no topo (<details class="fc-period"> em topbar_actions, sem JS);
- * a partir de 768px o topo some e o formulario aparece no cabecalho (.fc-period-inline).
+ * Periodo: partials/period_selector.html no topo do celular e partials/period_fields.html
+ * (.period-inline) no cabecalho a partir de 768px; estilos em components.css.
  */
 
 .fc-header {
@@ -29,60 +29,6 @@
 
 .fc-header__title .fc-sub {
     margin-top: var(--space-xs);
-}
-
-/* Periodo */
-.fc-period-fields {
-    align-items: end;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-md);
-}
-
-.fc-period-fields .field {
-    width: 120px;
-}
-
-.fc-period-inline {
-    display: none;
-}
-
-.fc-period {
-    position: relative;
-}
-
-.fc-period__summary {
-    cursor: pointer;
-    list-style: none;
-    padding: 4px var(--space-lg);
-}
-
-.fc-period__summary::-webkit-details-marker {
-    display: none;
-}
-
-.fc-period__summary::after {
-    content: "\25BE";
-    font-size: var(--font-size-caption);
-    margin-left: var(--space-xs);
-}
-
-.fc-period__panel {
-    border: 1px solid var(--color-border-default);
-    min-width: 260px;
-    padding: var(--space-lg);
-    position: absolute;
-    right: 0;
-    top: calc(100% + var(--space-sm));
-    z-index: 5;
-}
-
-.fc-period__panel .fc-period-fields {
-    display: grid;
-}
-
-.fc-period__panel .field {
-    width: auto;
 }
 
 /* Tabela */
@@ -157,10 +103,6 @@
 }
 
 @media (min-width: 768px) {
-    .fc-period-inline {
-        display: block;
-    }
-
     .fc-cell-actions {
         width: 1%;
     }

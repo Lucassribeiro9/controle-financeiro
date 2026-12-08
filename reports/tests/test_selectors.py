@@ -607,3 +607,13 @@ class ReportSelectorTests(TestCase):
         self.assertIsNone(
             get_monthly_dashboard(year=2026, month=5)["uncategorized_expense_alert"]
         )
+
+    def test_uncategorized_share_label_uses_shared_constant(self):
+        """Gasto sem categoria usa o rotulo reservado de categories.constants."""
+        from categories.constants import UNCATEGORIZED_LABEL
+
+        self._create_expense(amount="100.00", category=None)
+
+        share = get_category_expense_share(year=2026, month=5)
+
+        self.assertEqual(share[0]["category_name"], UNCATEGORIZED_LABEL)

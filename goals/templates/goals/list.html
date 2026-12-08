@@ -5,7 +5,7 @@
 
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/goals.css' %}">{% endblock %}
 
-{% block topbar_actions %}{% url 'goals:list' as list_url %}{% include "goals/_period_topbar.html" with action=list_url %}{% endblock %}
+{% block topbar_actions %}{% url 'goals:list' as list_url %}{% include "partials/period_selector.html" with action=list_url %}{% endblock %}
 
 {% block content %}
     {% url 'goals:list' as list_url %}
@@ -14,7 +14,7 @@
             <h1>Objetivos</h1>
             <p class="gl-sub">Acompanhe objetivos ativos e progresso do período.</p>
         </div>
-        <div class="gl-period-inline">{% include "goals/_period.html" with action=list_url %}</div>
+        <div class="period-inline">{% include "partials/period_fields.html" with action=list_url %}</div>
     </header>
 
     <nav class="segmented gl-tabs" aria-label="Objetivos e metas mensais">
