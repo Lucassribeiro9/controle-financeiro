@@ -4,8 +4,8 @@
  * .field, .list-table, .summary-rows, .empty) e so acrescenta o que falta, com prefixo
  * gl-. So tokens: nenhuma cor literal. Carregado pelo bloco page_css.
  *
- * Periodo: no celular vai no topo (<details class="gl-period"> em topbar_actions, sem JS);
- * a partir de 768px o topo some e o formulario aparece no cabecalho (.gl-period-inline).
+ * Periodo: partials/period_selector.html no topo do celular e partials/period_fields.html
+ * (.period-inline) no cabecalho a partir de 768px; estilos em components.css.
  * Barra de progresso: .progress do components.css (lima por padrao; .progress--over a deixa vermelha).
  */
 
@@ -36,60 +36,6 @@
     display: inline-flex;
     font-weight: 600;
     min-height: 44px;
-}
-
-/* Periodo */
-.gl-period-fields {
-    align-items: end;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-md);
-}
-
-.gl-period-fields .field {
-    width: 120px;
-}
-
-.gl-period-inline {
-    display: none;
-}
-
-.gl-period {
-    position: relative;
-}
-
-.gl-period__summary {
-    cursor: pointer;
-    list-style: none;
-    padding: 4px var(--space-lg);
-}
-
-.gl-period__summary::-webkit-details-marker {
-    display: none;
-}
-
-.gl-period__summary::after {
-    content: "\25BE";
-    font-size: var(--font-size-caption);
-    margin-left: var(--space-xs);
-}
-
-.gl-period__panel {
-    border: 1px solid var(--color-border-default);
-    min-width: 260px;
-    padding: var(--space-lg);
-    position: absolute;
-    right: 0;
-    top: calc(100% + var(--space-sm));
-    z-index: 5;
-}
-
-.gl-period__panel .gl-period-fields {
-    display: grid;
-}
-
-.gl-period__panel .field {
-    width: auto;
 }
 
 /* Abas Objetivos / Metas mensais */
@@ -226,10 +172,6 @@
 }
 
 @media (min-width: 768px) {
-    .gl-period-inline {
-        display: block;
-    }
-
     .gl-tabs {
         width: auto;
     }

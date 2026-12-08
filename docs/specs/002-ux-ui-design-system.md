@@ -141,7 +141,8 @@ Esta spec herda comandos, estrutura, estilo, estrategia de testes e boundaries d
 ### Escopo MVP de partials
 
 - **MVP desta spec:** `empty_state`, `status_badge`, `filter_bar`.
-- **Fora do MVP 002:** `confirm_action` → Spec `003-feedback-validacoes-confirmacoes`; `period_selector` → apenas quando uma issue de tela exigir; `action_row` → backlog.
+- **Fora do MVP 002:** `confirm_action` → Spec `003-feedback-validacoes-confirmacoes`; `action_row` → backlog.
+- **Entrou depois (issue 315):** `period_selector` (pílula) e `period_fields` (campos), descritos abaixo.
 - `filter_bar` no MVP é **markup + limpar filtros**, sem HTMX/JS adicional.
 
 ### Formatação e exibição
@@ -156,6 +157,13 @@ Esta spec herda comandos, estrutura, estilo, estrategia de testes e boundaries d
 - O partial `status_badge` **reutiliza** o filtro `status_badge_class` em `core/templatetags/money.py`; não duplica mapa de status no template.
 - Status financeiros e status de metas compartilham quatro variantes do DESIGN.md: `positive`, `warning`, `neutral` e `negative` (classes `status status--<variante>`). Atualizado na 3.1 (spec 017, D6): `info` e `neutral` viram Neutro, então previsto e `on_track` deixam de ser azul. Atualizado na #314: `open` (fatura aberta) passa a Atencao, com a mesma cor de pendente. `active_badge_class` segue a mesma regra (`positive` ou `neutral`).
 
+### Seletor de período (issue 315)
+
+- `partials/period_selector.html`: pílula `<details class="period-selector">` sem JS, com o painel de mês e ano. Parâmetros: `action`, `month`, `year`; opcionais `range_months` (vira o campo hidden `range`), `button_label` (padrão "Aplicar período") e `button_class` (padrão `btn--secondary`).
+- `partials/period_fields.html`: só o formulário GET (`.period-fields`), para telas que mostram os campos no cabeçalho; `.period-inline` os exibe a partir de 768px (objetivos e previsões mantêm o topo do celular e os campos inline no desktop).
+- Rótulo: a pílula abrevia o mês (`Nov/2026`); o subtítulo da tela usa o mês por extenso (`Novembro/2026`, `month_name`). Lançamentos e transferências mantêm os campos dentro do formulário de filtros (`.tx-period`) e só trocam o subtítulo.
+- A regra de filtragem (`core.periods.get_period_from_request`) não muda.
+
 ### Mobile e responsividade
 
 - Breakpoint oficial: **768px**.
@@ -167,6 +175,7 @@ Esta spec herda comandos, estrutura, estilo, estrategia de testes e boundaries d
 - Regra (spec 017, 3.9): `static/css/app.css` não existe mais. Qualquer issue pode criar ou alterar um componente em `components.css`, com teste e entrada nesta lista. Promova um padrão quando ele se repetir em dois apps. `static/css/pages/<app>.css` guarda só o que é local do app (prefixo próprio). `base.html` carrega `tokens.css`, `base.css`, `components.css`, `layout.css` e o bloco `page_css`.
 - Base: `.btn` (`--primary`, `--secondary`, `--tertiary`, `--danger`), `.status`, `.card`, `.balance-card`, `.field` (`--check`), `.alert`, `.segmented`, `.period-picker`, `.filters`, `.list-table`, `.summary-rows`, `.progress` (barra lima; `--over` vermelha), `.empty`.
 - Cadastros (accounts, categories, institutions, installments, login): `.screen-head` (com `__title` e `__actions`), `.soft-text`, `.card-stack`, `.card-head`, `.card-section`, `.form-card`, `.form-stack`, `.button-bar`, `.list-card`, `.row-main`, `.row-meta`, `.row-value` e o modificador `.list-table--records` (linha empilhada abaixo de 768px, nome e valor na primeira linha, metadados na segunda).
+- Período (issue 315): `.period-selector` (`__summary`, `__panel`), `.period-fields` e `.period-inline`; a pílula reutiliza `.period-picker`. Objetivos, previsões recorrentes e relatório usam o mesmo partial; as classes `gl-period*`, `fc-period*` e `report-period*` deixaram de existir.
 - Utilitários: `.sr-only` (texto só para leitor de tela) e `.app-messages` (pilha das mensagens do Django, `partials/messages.html`).
 
 ### Ícones
@@ -192,7 +201,8 @@ Esta spec herda comandos, estrutura, estilo, estrategia de testes e boundaries d
 | `status_badge.html` | Sim | Envolve `status_badge_class` |
 | `filter_bar.html` | Sim | Limpar filtros; sem HTMX no MVP |
 | `confirm_action.html` | Não | Spec 003 |
-| `period_selector.html` | Não | Sob demanda por tela |
+| `period_selector.html` | Sim (issue 315) | Pílula `<details>` sem JS; usa `period_fields.html` |
+| `period_fields.html` | Sim (issue 315) | Formulário GET de mês e ano |
 | `action_row.html` | Não | Backlog |
 
 ### Artefatos de design

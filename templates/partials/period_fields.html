@@ -1,0 +1,15 @@
+{# Campos de mes e ano por GET (.period-fields do components.css). #}
+{# Parametros: action, month, year; opcionais: range_months (campo hidden range), #}
+{# button_label (padrao "Aplicar período") e button_class (padrao "btn--secondary"). #}
+<form class="period-fields" method="get" action="{{ action }}">
+    {% if range_months %}<input name="range" type="hidden" value="{{ range_months }}">{% endif %}
+    <label class="field">
+        <span class="field__label">Mês</span>
+        <input name="month" type="text" inputmode="numeric" pattern="\d*" min="1" max="12" value="{{ month }}" required>
+    </label>
+    <label class="field">
+        <span class="field__label">Ano</span>
+        <input name="year" type="text" inputmode="numeric" pattern="\d*" min="2000" value="{{ year }}" required>
+    </label>
+    <button class="btn {{ button_class|default:'btn--secondary' }}" type="submit">{{ button_label|default:"Aplicar período" }}</button>
+</form>

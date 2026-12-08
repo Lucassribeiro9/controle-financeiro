@@ -8,22 +8,22 @@
 {% endblock %}
 
 {% block topbar_actions %}
-    {% with current=cashflow_series|last %}
-        {% include "reports/_period_picker.html" with period_label=current.label|capfirst extra_class="report-period--mobile" %}
-    {% endwith %}
+    {% url 'reports:monthly-dashboard-page' as report_url %}
+    {% include "partials/period_selector.html" with action=report_url range_months=range_months button_label="Filtrar" button_class="btn--primary" %}
 {% endblock %}
 
 {% block content %}
     <header class="report-header">
         <div>
             <h1>Relatório</h1>
-            <p class="report-header__subtitle">{{ month }}/{{ year }}</p>
+            <p class="report-header__subtitle">{{ month|month_name }}/{{ year }}</p>
         </div>
 
         <div class="report-header__actions">
-            {% with current=cashflow_series|last %}
-                {% include "reports/_period_picker.html" with period_label=current.label|capfirst extra_class="report-period--desktop" %}
-            {% endwith %}
+            {% url 'reports:monthly-dashboard-page' as report_url %}
+            <div class="report-header__period">
+                {% include "partials/period_selector.html" with action=report_url range_months=range_months button_label="Filtrar" button_class="btn--primary" %}
+            </div>
             <a class="btn btn--primary report-header__new" href="{% url 'transactions:create' %}">+ Novo lançamento</a>
         </div>
     </header>

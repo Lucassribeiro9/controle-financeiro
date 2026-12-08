@@ -1,0 +1,13 @@
+{% load money %}
+{# Pilula de periodo sem JS: <details> com os campos de mes e ano (spec 002). #}
+{# Parametros: action, month, year; opcionais: range_months, button_label, button_class (ver period_fields). #}
+{# A pilula abrevia o mes ("Nov/2026"); o subtitulo da tela usa o mes por extenso. #}
+<details class="period-selector">
+    <summary class="period-picker period-selector__summary">
+        <span class="period-picker__label">{{ month|month_name|slice:":3" }}/{{ year }}</span>
+        <span aria-hidden="true">▾</span>
+    </summary>
+    <div class="card period-selector__panel">
+        {% include "partials/period_fields.html" %}
+    </div>
+</details>
