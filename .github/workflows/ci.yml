@@ -84,6 +84,11 @@ jobs:
           docker logs web 2>&1 | grep -q "Starting gunicorn"
           curl -fsS -o /dev/null -H "X-Forwarded-Proto: https" http://localhost:8000/static/css/components.css
 
+      - name: Validate static manifest and HTML page
+        run: |
+          docker exec web test -f /app/staticfiles/staticfiles.json
+          curl -fsS -o /dev/null -H "X-Forwarded-Proto: https" http://localhost:8000/login/
+
       - name: Container logs
         if: failure()
         run: docker logs web

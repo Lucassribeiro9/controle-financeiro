@@ -21,7 +21,8 @@ COPY --chown=app:app . .
 
 # coletar estáticos com as settings de produção; a chave abaixo é gerada só
 # para este build e não é gravada na imagem final
-RUN DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" \
+RUN DJANGO_SETTINGS_MODULE=project.settings.prod \
+    DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" \
     DJANGO_ALLOWED_HOSTS=build \
     python manage.py collectstatic --noinput \
     && chown -R app:app /app
