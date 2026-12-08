@@ -426,3 +426,58 @@ class DashboardJsTests(SimpleTestCase):
     def test_dashboard_js_redraws_on_themechange(self):
         self.assertIn('"themechange"', self.source)
         self.assertIn(".update(", self.source)
+
+
+class SafeAreaCssTests(SimpleTestCase):
+    """#305: laterais da casca respeitam a area segura (entalhe em paisagem)."""
+
+    def setUp(self):
+        self.css = read(CSS_DIR / "layout.css")
+
+    def bodies(self, selector):
+        """Corpos das regras do seletor que declaram padding."""
+
+        pattern = r"(?:^|[}\s])" + re.escape(selector) + r"\s*\{(?P<body>[^}]*)\}"
+        return [
+            match.group("body")
+            for match in re.finditer(pattern, self.css)
+            if "padding" in match.group("body")
+        ]
+
+    def assert_sides(self, selector, margins):
+        bodies = self.bodies(selector)
+        self.assertEqual(len(bodies), len(margins), selector)
+        for body, margin in zip(bodies, margins):
+            for side in ("left", "right"):
+                self.assertIn(f"max({margin}, env(safe-area-inset-{side}, 0px))", body, selector)
+
+    def test_every_safe_area_env_has_a_zero_fallback(self):
+        uses = re.findall(r"env\(safe-area-inset-[a-z]+[^)]*\)", self.css)
+        self.assertTrue(uses)
+        for use in uses:
+            with self.subTest(use=use):
+                self.assertRegex(use, r", 0px\)$")
+
+    def test_topbar_sides_respect_the_safe_area(self):
+        self.assert_sides(".topbar", ["var(--space-lg)"])
+
+    def test_content_sides_respect_the_safe_area_on_mobile_and_desktop(self):
+        self.assert_sides(".shell__main", ["var(--space-lg)", "40px"])
+
+    def test_sheet_panel_sides_respect_the_safe_area(self):
+        self.assert_sides(".more-sheet__panel", ["var(--space-lg)"])
+
+    def test_bottom_nav_sides_use_the_safe_area(self):
+        (body,) = self.bodies(".bottom-nav")
+        self.assertIn("padding-left: env(safe-area-inset-left, 0px)", body)
+        self.assertIn("padding-right: env(safe-area-inset-right, 0px)", body)
+
+    def test_sidebar_left_and_bottom_respect_the_safe_area(self):
+        (body,) = self.bodies(".sidebar")
+        self.assertIn("max(var(--space-lg), env(safe-area-inset-left, 0px))", body)
+        self.assertIn("max(var(--space-xl), env(safe-area-inset-bottom, 0px))", body)
+
+    def test_sheet_layer_and_nav_background_stay_edge_to_edge(self):
+        sheet = re.search(r"\.more-sheet\s*\{([^}]*)\}", self.css).group(1)
+        self.assertIn("inset: 0 0 var(--shell-bottom-inset)", sheet)
+        self.assertNotIn("safe-area-inset-left", sheet)

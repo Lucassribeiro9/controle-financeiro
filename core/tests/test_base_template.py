@@ -28,6 +28,14 @@ class BaseTemplateHeadTests(TestCase):
     def stylesheet_hrefs(self, html):
         return re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
 
+    def test_viewport_covers_the_notch_area(self):
+        head = self.head(self.get_html())
+
+        self.assertIn(
+            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+            head,
+        )
+
     def test_theme_script_comes_before_the_first_stylesheet(self):
         head = self.head(self.get_html())
 
