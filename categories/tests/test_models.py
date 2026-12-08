@@ -1,5 +1,6 @@
 """Tests dos models do app categories."""
 
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.test import TestCase
 
@@ -58,3 +59,15 @@ class CategoryModelTests(TestCase):
         category = Category(name="Alimentacao", color="invalid-color")
         with self.assertRaises(Exception):
             category.full_clean()
+
+    def test_full_clean_rejects_reserved_uncategorized_label(self):
+        """Nome reservado dos lancamentos sem categoria e rejeitado (case/strip)."""
+        for name in ("Sem categoria", "sem categoria", "  Sem Categoria  "):
+            with self.subTest(name=name):
+                with self.assertRaises(ValidationError) as ctx:
+                    Category(name=name).full_clean()
+                self.assertIn("name", ctx.exception.message_dict)
+
+    def test_full_clean_accepts_similar_name(self):
+        """Nomes parecidos mas diferentes continuam validos."""
+        Category(name="Sem categoria alimentar").full_clean()

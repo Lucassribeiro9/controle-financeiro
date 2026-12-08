@@ -51,6 +51,7 @@ Componentes:
 - Icone e cor sao opcionais.
 - Icone deve ser nome validado de icone, nao emoji nem valor livre sem validacao.
 - Cor deve ser um preset validado, nao input livre.
+- O nome "Sem categoria" (sem diferenciar maiusculas, minusculas e espacos nas pontas) e reservado ao rotulo de lancamentos sem categoria (`categories.constants.UNCATEGORIZED_LABEL`); `Category.clean()` o rejeita (#289).
 - Limite mensal nao deve impedir lancamento por padrao; ele deve alertar.
 - Categoria pode virar meta mensal de reducao usando `Goal`/`MonthlyGoal`.
 - Subcategoria nao herda limite automaticamente sem decisao explicita.

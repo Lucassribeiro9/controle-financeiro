@@ -239,6 +239,63 @@
 }
 
 /*
+ * Seletor de periodo (issue 315, partials/period_selector.html e period_fields.html):
+ * pilula <details> sem JS com o formulario GET de mes e ano; .period-inline mostra so os
+ * campos no cabecalho a partir de 768px (nas telas em que o topo do celular some).
+ */
+.period-selector {
+    position: relative;
+}
+
+.period-selector__summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.period-selector__summary::-webkit-details-marker {
+    display: none;
+}
+
+.period-selector__panel {
+    border: 1px solid var(--color-border-default);
+    min-width: 260px;
+    padding: var(--space-lg);
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-sm));
+    z-index: 5;
+}
+
+.period-fields {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
+.period-fields .field {
+    width: 120px;
+}
+
+.period-selector__panel .period-fields {
+    display: grid;
+}
+
+.period-selector__panel .period-fields .field {
+    width: auto;
+}
+
+.period-inline {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .period-inline {
+        display: block;
+    }
+}
+
+/*
  * Filtros (issue 242): <details class="filters"> com resumo "Filtros (N ativos)".
  * Abaixo de 768px recolhido; a partir de 768px o conteudo aparece aberto sem JS,
  * via ::details-content. Sem esse recurso o resumo continua visivel e clicavel.

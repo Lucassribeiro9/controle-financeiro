@@ -1,4 +1,7 @@
+from django.core.exceptions import ValidationError
 from django.db import models
+
+from .constants import UNCATEGORIZED_LABEL
 
 
 class Category(models.Model):
@@ -56,6 +59,15 @@ class Category(models.Model):
         """Retorna o nome amigavel da categoria."""
 
         return self.name
+
+    def clean(self):
+        """Reserva o rotulo dos lancamentos sem categoria (sem case/espacos)."""
+
+        super().clean()
+        if (self.name or "").strip().casefold() == UNCATEGORIZED_LABEL.casefold():
+            raise ValidationError(
+                {"name": f'"{UNCATEGORIZED_LABEL}" é um nome reservado.'}
+            )
 
     @property
     def limit_progress_percent(self):

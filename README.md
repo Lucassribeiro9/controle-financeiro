@@ -64,8 +64,8 @@ python3 manage.py createsuperuser
 
 Para revisar telas e reproduzir bugs a partir de um estado conhecido, gere 3 meses de
 dados coerentes (instituicao, contas, cartao com faturas, categorias, receitas, despesas
-pagas e pendentes, compra parcelada, transferencias, recorrencias com previsoes, objetivos
-e insights pendentes). Tudo passa pelos services, entao saldos e faturas respeitam as regras.
+pagas e pendentes, compra parcelada, transferencias, recorrencias com previsoes, objetivos,
+insights pendentes e um lote de 3 importacoes pendentes para a tela de revisao). Tudo passa pelos services, entao saldos e faturas respeitam as regras.
 
 ```bash
 python3 manage.py seed_demo_data --reset
@@ -73,7 +73,7 @@ python3 manage.py seed_demo_data --reset
 ```
 
 - `--reset` apaga **todos os dados financeiros** do banco antes de gerar (o usuario e preservado). Rodar de novo gera o mesmo resultado.
-- Sem `--reset`, o comando so roda com o banco financeiro vazio; se ja houver dados, recusa.
+- Sem `--reset`, o comando so roda com o banco financeiro vazio (inclui importacoes); se ja houver dados, recusa.
 - Recusa rodar com `DEBUG=False`, entao nao funciona em producao.
 
 ### Deploy (producao)

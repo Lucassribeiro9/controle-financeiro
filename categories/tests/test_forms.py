@@ -4,9 +4,10 @@ from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
-from categories.forms import GoalForCategoryForm
+from categories.forms import CategoryForm, GoalForCategoryForm
+from categories.models import Category
 
 
 class GoalForCategoryFormTests(SimpleTestCase):
@@ -52,3 +53,22 @@ class GoalForCategoryFormTests(SimpleTestCase):
         choices = dict(form.fields["month"].choices)
         self.assertEqual(choices[1], "Janeiro")
         self.assertEqual(choices[12], "Dezembro")
+
+
+class CategoryFormReservedNameTests(TestCase):
+    """Garante que o nome reservado nao entra pelos forms de categoria."""
+
+    def test_create_rejects_reserved_name(self):
+        form = CategoryForm(data={"name": "  sem categoria ", "is_active": "on"})
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("name", form.errors)
+
+    def test_edit_rejects_renaming_to_reserved_name(self):
+        category = Category.objects.create(name="Lazer")
+        form = CategoryForm(
+            data={"name": "Sem Categoria", "is_active": "on"}, instance=category
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("name", form.errors)

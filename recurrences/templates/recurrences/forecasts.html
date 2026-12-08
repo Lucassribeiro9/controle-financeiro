@@ -7,12 +7,7 @@
 
 {% block topbar_actions %}
     {% url 'recurrences:forecasts-filter-page' as filter_url %}
-    <details class="fc-period">
-        <summary class="period-picker fc-period__summary">{{ month|stringformat:"02d" }}/{{ year }}</summary>
-        <div class="card fc-period__panel">
-            {% include "recurrences/_period.html" with action=filter_url %}
-        </div>
-    </details>
+    {% include "partials/period_selector.html" with action=filter_url %}
 {% endblock %}
 
 {% block content %}
@@ -20,9 +15,9 @@
     <header class="fc-header">
         <div class="fc-header__title">
             <h1>Previsões recorrentes</h1>
-            <p class="fc-sub">{{ month }}/{{ year }}</p>
+            <p class="fc-sub">{{ month|month_name }}/{{ year }}</p>
         </div>
-        <div class="fc-period-inline">{% include "recurrences/_period.html" with action=filter_url %}</div>
+        <div class="period-inline">{% include "partials/period_fields.html" with action=filter_url %}</div>
     </header>
 
     {% if forecasts %}

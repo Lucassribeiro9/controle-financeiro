@@ -106,6 +106,24 @@ class GoalTemplateTests(AuthenticatedTestCase):
         self.assertContains(response, 'name="month"', count=2)
         self.assertContains(response, 'name="year"', count=2)
 
+    def test_period_uses_the_shared_partial(self):
+        for name, args in (("goals:list", ()), ("goals:monthly-goals", ()), ("goals:detail", (self.reduction.id,))):
+            with self.subTest(screen=name):
+                response = self._get(name, *args)
+
+                self.assertContains(response, 'class="period-selector"', count=1)
+                self.assertContains(response, 'class="period-inline"', count=1)
+                self.assertContains(response, "Mai/2026")
+                self.assertTemplateUsed(response, "partials/period_selector.html")
+                self.assertTemplateUsed(response, "partials/period_fields.html")
+
+    def test_subtitle_shows_the_month_in_full(self):
+        for name, args in (("goals:monthly-goals", ()), ("goals:detail", (self.reduction.id,))):
+            with self.subTest(screen=name):
+                self.assertContains(
+                    self._get(name, *args), '<p class="gl-sub">Maio/2026</p>', html=True
+                )
+
     def test_list_empty_state_uses_component(self):
         Goal.objects.update(is_active=False)
 
