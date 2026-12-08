@@ -56,10 +56,9 @@ Telas piloto:
 ## Regras de Negocio
 
 - Verde representa pago, concluido ou saudavel.
-- Amarelo representa pendente, atencao ou parcial.
-- Azul representa previsto, informativo ou aberto.
+- Amarelo representa pendente, atencao, parcial ou aberta (fatura).
 - Vermelho representa atrasado, erro ou risco.
-- Cinza representa cancelado, ignorado ou inativo.
+- Neutro (cinza) representa previsto, informativo, cancelado, ignorado ou inativo.
 - Cards nao devem substituir tabelas em listas financeiras densas.
 - Percentual inteiro deve aparecer sem decimal.
 - Mes deve aparecer de forma legivel, por exemplo `Maio/2026`.
@@ -156,7 +155,7 @@ Esta spec herda comandos, estrutura, estilo, estrategia de testes e boundaries d
 
 - A tabela de cores da spec **documenta e formaliza** o comportamento atual; mudanças em `STATUS_BADGE_VARIANTS` só entram quando explicitamente registradas em `docs/design/tokens.md`.
 - O partial `status_badge` **reutiliza** o filtro `status_badge_class` em `core/templatetags/money.py`; não duplica mapa de status no template.
-- Status financeiros e status de metas compartilham quatro variantes do DESIGN.md: `positive`, `warning`, `neutral` e `negative` (classes `status status--<variante>`). Atualizado na 3.1 (spec 017, D6): `info` e `neutral` viram Neutro, então previsto, aberto e `on_track` deixam de ser azul. `active_badge_class` segue a mesma regra (`positive` ou `neutral`).
+- Status financeiros e status de metas compartilham quatro variantes do DESIGN.md: `positive`, `warning`, `neutral` e `negative` (classes `status status--<variante>`). Atualizado na 3.1 (spec 017, D6): `info` e `neutral` viram Neutro, então previsto e `on_track` deixam de ser azul. Atualizado na #314: `open` (fatura aberta) passa a Atencao, com a mesma cor de pendente. `active_badge_class` segue a mesma regra (`positive` ou `neutral`).
 
 ### Seletor de período (issue 315)
 

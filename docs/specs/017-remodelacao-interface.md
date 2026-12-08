@@ -77,7 +77,7 @@ Arquivos novos em `static/css/`, cada um com um dono:
 | Tema | Decisao |
 | ---- | ------- |
 | Inter | Arquivos `woff2` (variavel, subconjunto latino) em `static/vendor/inter/` com a licenca OFL, como o Chart.js. Sem Google Fonts: o app roda local e nao chama terceiros. |
-| Status | Quatro variantes do DESIGN.md. `STATUS_BADGE_VARIANTS` mapeia `success` -> Positivo, `warning` -> Atencao, `danger` -> Negativo, `info` e `neutral` -> Neutro (previsto, aberto e em dia deixam de ser azul). `status_badge_class` devolve as classes novas; a spec 002 e atualizada na 3.1. |
+| Status | Quatro variantes do DESIGN.md. `STATUS_BADGE_VARIANTS` mapeia `success` -> Positivo, `warning` -> Atencao, `danger` -> Negativo, `info` e `neutral` -> Neutro (previsto, aberto e em dia deixam de ser azul). `status_badge_class` devolve as classes novas; a spec 002 e atualizada na 3.1. Atualizado na #314: fatura aberta vira Atencao, como no Figma. |
 | Lista empilhada (ADR-014) | Uma marcacao so: `<table class="list-table">`. Abaixo de 768px, cada `<tr>` vira grade com descricao e valor na primeira linha e metadados na segunda; colunas de acao somem da linha (vao para o detalhe ou botoes na linha); a descricao e um link que cobre a linha toda. Sem tabela duplicada. |
 | Filtros (#242) | `.filters` e o partial `filter_bar` viram `<details>` abaixo de 768px com resumo "Filtros (N ativos)"; periodo (mes e ano) fica fora, numa linha compacta. Acima de 768px, abertos. Sem JS. |
 | Breakpoint | 768px, como na spec 002 e no DESIGN.md. |
