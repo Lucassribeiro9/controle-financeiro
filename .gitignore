@@ -171,3 +171,6 @@ staticfiles/
 
 # Capturas locais do scripts/visual_check.py
 .visual-check/
+
+# Codegraph
+.codegraph/
