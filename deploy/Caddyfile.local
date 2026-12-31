@@ -1,0 +1,5 @@
+# TLS local para testar a producao na propria maquina (CA interna do Caddy).
+localhost {
+	tls internal
+	reverse_proxy web:8000
+}

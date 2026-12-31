@@ -1,0 +1,24 @@
+# Override para rodar a PRODUCAO na maquina local com HTTPS (Caddy, CA interna).
+# Uso:
+#   docker compose --env-file .env.prod -f docker-compose.prod.yml -f docker-compose.local-tls.yml up --build -d
+# O web deixa de publicar a porta 8000: so se acessa via https://localhost,
+# como sera atras do tunnel.
+services:
+  web:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: controle-financeiro-caddy-local
+    depends_on:
+      - web
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./deploy/Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
