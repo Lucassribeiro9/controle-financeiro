@@ -78,6 +78,9 @@ python3 manage.py seed_demo_data --reset
 
 ### Deploy (producao)
 
+Para rodar na propria maquina, siga [Producao local com HTTPS](#producao-local-com-https-passo-a-passo).
+Esta secao cobre a configuracao geral, com HTTPS terminado por um proxy seu.
+
 Usa `project.settings.prod` (padrao de `wsgi.py` e `asgi.py`), que **falha no
 startup** quando a configuracao e insegura: sem `DJANGO_SECRET_KEY`, com chave
 curta/padrao, com `DJANGO_DEBUG` verdadeiro ou sem `DJANGO_ALLOWED_HOSTS`.
@@ -113,6 +116,85 @@ Observacoes:
 - A producao exige HTTPS (cookies seguros e redirect). Atras de um proxy, defina `DJANGO_SECURE_PROXY_SSL_HEADER=true`.
 - HSTS comeca em 1 hora; `includeSubDomains`/`preload` (W005/W021) ficam silenciados ate haver um deploy HTTPS validado.
 - Se for necessario, o Nginx pode assumir `/static/` no futuro; hoje o WhiteNoise serve os estaticos.
+
+### Producao local com HTTPS (passo a passo)
+
+Para usar o app com dados reais na propria maquina. A producao exige HTTPS, entao o
+`docker-compose.local-tls.yml` acrescenta um proxy Caddy com certificado local. O app
+responde so em <https://localhost>, e a porta 8000 fica fechada.
+
+Requisitos: Docker Compose 2.24 ou mais novo e as portas 80 e 443 livres. Rode tudo na raiz do projeto.
+
+1. Crie o arquivo de ambiente (o git o ignora; nunca o versione). Se ja existir um
+   `.env.prod`, pule este passo:
+
+   ```bash
+   cp -n .env.example .env.prod
+   ```
+
+   Gere a chave:
+
+   ```bash
+   python3 -c "import secrets; print(secrets.token_urlsafe(50))"
+   ```
+
+   No `.env.prod`, preencha estas variaveis e mantenha as demais como estao:
+
+   ```dotenv
+   DJANGO_SECRET_KEY=<chave gerada>
+   DJANGO_ALLOWED_HOSTS=localhost
+   DJANGO_CSRF_TRUSTED_ORIGINS=https://localhost
+   DJANGO_SECURE_PROXY_SSL_HEADER=true
+   ```
+
+2. Suba o app. As migrations rodam sozinhas:
+
+   ```bash
+   docker compose --env-file .env.prod -f docker-compose.prod.yml -f docker-compose.local-tls.yml up --build -d
+   ```
+
+3. Crie o usuario (so na primeira vez):
+
+   ```bash
+   docker compose --env-file .env.prod -f docker-compose.prod.yml -f docker-compose.local-tls.yml exec web python manage.py createsuperuser
+   ```
+
+4. Abra <https://localhost>. Na primeira visita o navegador avisa sobre o certificado,
+   que e gerado pelo Caddy na sua maquina; aceite para continuar.
+
+5. Cadastre a instituicao e a conta antes de importar um extrato.
+
+Use sempre `--env-file .env.prod` e os dois `-f`, inclusive nos comandos de rotina
+diaria, backup e restauracao das proximas secoes.
+
+**Dia a dia**
+
+```bash
+# ver se esta no ar
+docker compose --env-file .env.prod -f docker-compose.prod.yml -f docker-compose.local-tls.yml ps
+# logs
+docker compose --env-file .env.prod -f docker-compose.prod.yml -f docker-compose.local-tls.yml logs -f web
+# parar, mantendo os dados
+docker compose --env-file .env.prod -f docker-compose.prod.yml -f docker-compose.local-tls.yml stop
+```
+
+**Atualizar para uma versao nova:** faca o backup, atualize a `main` e repita o passo 2.
+
+```bash
+docker compose --env-file .env.prod -f docker-compose.prod.yml -f docker-compose.local-tls.yml exec web python manage.py backup_db
+```
+
+```bash
+git switch main && git pull
+```
+
+**Nunca use `down -v`:** ele apaga o volume com o banco e os backups.
+
+| Problema | Causa provavel |
+| --- | --- |
+| Loop de redirecionamento em `https://localhost` | Faltou `--env-file .env.prod` ou `DJANGO_SECURE_PROXY_SSL_HEADER=true` |
+| `http://localhost:8000` redireciona e nao abre | Faltou `-f docker-compose.local-tls.yml`; use `https://localhost` |
+| Porta 80 ou 443 em uso | Outro servico da maquina ocupa a porta; pare-o e suba de novo |
 
 ### Rotina diaria (previsoes, faturas, metas e insights)
 
